@@ -4,56 +4,64 @@
   "back_label": "← Back to Grid",
   "prev_label": "Prev",
   "next_label": "Next",
+  "all_group_label": "All",
   "columns": 3,
+  "page_size": 8,
   "aspect_ratio": "16/9",
   "items": [
     {
-      "id": "A",
-      "label": "Editorial Newsprint",
-      "image": "presets/A_editorial_newsprint.png",
-      "summary": "Warm paper stock with serif headlines and ink accents — calm, credible, magazine-like.",
-      "details": "Palette: #F3EBE0 / #1B1917 / #B8332A | Best for: explainers, essays, editorial videos, article covers",
-      "tags": ["Editorial", "Print", "Warm"]
-    },
-    {
-      "id": "B",
+      "id": "01",
       "label": "Dark Desk Collage",
-      "image": "presets/B_dark_desk_collage.png",
+      "group": "Documentary",
+      "image": "presets/01_dark_desk_collage.png",
       "summary": "Charcoal studio tabletop with layered paper cards — cinematic storytelling feel.",
       "details": "Palette: #171512 / #F3ECE1 / #E9C46A | Best for: documentaries, case studies, storyboards",
-      "tags": ["Documentary", "Layered", "Dark"]
+      "tags": ["Documentary", "Layered", "Dark", "Storytelling", "Case Study"]
     },
     {
-      "id": "C",
-      "label": "Swiss Minimal Grid",
-      "image": "presets/C_swiss_minimal_grid.png",
-      "summary": "Crisp ivory canvas with high-contrast numerals and bars — clean, analytical, sharp.",
-      "details": "Palette: #F7F7F4 / #111111 / #D92D20 | Best for: data decks, SaaS dashboards, benchmarks",
-      "tags": ["Swiss Grid", "Data", "Minimal"]
-    },
-    {
-      "id": "D",
-      "label": "Riso Contrast Print",
-      "image": "presets/D_riso_contrast_print.png",
-      "summary": "Bold indigo-and-vermilion Risograph print look — high contrast, instant scroll-stopper.",
-      "details": "Palette: #EFECE3 / #182C6B / #E14B2D | Best for: social reels, posters, punchy comparisons",
-      "tags": ["Riso", "Bold", "High Contrast"]
-    },
-    {
-      "id": "E",
+      "id": "02",
       "label": "Widescreen Footage Overlay",
-      "image": "presets/E_widescreen_footage.png",
+      "group": "Documentary",
+      "image": "presets/02_widescreen_footage.png",
       "summary": "Atmospheric dark photography backdrop with restrained type — natural, non-slide feel.",
       "details": "Palette: #0E0D0C / #F5F2EB / #E5B976 | Best for: brand films, landing heroes, cinematic titles",
-      "tags": ["Cinematic", "Photography", "Clean"]
+      "tags": ["Cinematic", "Photography", "Clean", "Brand", "Documentary"]
     },
     {
-      "id": "F",
+      "id": "03",
+      "label": "Swiss Minimal Grid",
+      "group": "Data & Business",
+      "image": "presets/03_swiss_minimal_grid.png",
+      "summary": "Crisp ivory canvas with high-contrast numerals and bars — clean, analytical, sharp.",
+      "details": "Palette: #F7F7F4 / #111111 / #D92D20 | Best for: data decks, SaaS benchmarks, executive summaries",
+      "tags": ["Swiss Grid", "Data", "Minimal", "Business", "Analytics"]
+    },
+    {
+      "id": "04",
       "label": "Warm Studio Workspace",
-      "image": "presets/F_warm_studio_ui.png",
+      "group": "Product & UI",
+      "image": "presets/04_warm_studio_ui.png",
       "summary": "Tactile light-neutral interface showcase — ideal for product demos and workflow tours.",
-      "details": "Palette: #EAE6DE / #FCFBF8 / #1E1D1B | Best for: product launches, UI themes, tutorials",
-      "tags": ["Product UI", "Workflow", "Tactile"]
+      "details": "Palette: #EAE6DE / #FCFBF8 / #1E1D1B | Best for: product launches, UI themes, AI tutorials",
+      "tags": ["Product UI", "Workflow", "Tactile", "AI", "Tutorial"]
+    },
+    {
+      "id": "05",
+      "label": "Riso Contrast Print",
+      "group": "Bold Print",
+      "image": "presets/05_riso_contrast_print.png",
+      "summary": "Bold indigo-and-vermilion Risograph print look — high contrast, instant scroll-stopper.",
+      "details": "Palette: #EFECE3 / #182C6B / #E14B2D | Best for: social reels, posters, punchy comparisons",
+      "tags": ["Riso", "Bold", "High Contrast", "Social", "Poster"]
+    },
+    {
+      "id": "06",
+      "label": "Editorial Print Accent",
+      "group": "Editorial",
+      "image": "presets/06_editorial_print.png",
+      "summary": "Warm paper stock with serif headlines and ink accents — calm, credible, magazine-like.",
+      "details": "Palette: #F3EBE0 / #1B1917 / #B8332A | Best for: explainers, essays, article covers",
+      "tags": ["Editorial", "Print", "Warm", "Essay", "Cover"]
     }
   ]
 }

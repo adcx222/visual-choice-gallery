@@ -1,59 +1,45 @@
 ---
 name: visual-choice-gallery
-description: Present real visual options (video styles, color themes, cover layouts, UI themes, generated sample frames, or image references) directly inside an AI agent chat as a self-contained base64 image gallery with one-line captions and click-to-zoom inspection, paired with a native choice prompt. Use whenever an end user needs to pick between visual options without opening external PNG files or guessing from plain text descriptions.
+description: Present real visual options (video styles, color themes, cover layouts, UI themes, generated sample frames, or image references) directly inside an AI agent chat as a self-contained base64 image gallery with one-line captions, topic-based Top-N recommendation, category filtering, and click-to-zoom inspection. Use whenever an end user needs to pick between visual options without opening external PNG files or guessing from plain text descriptions.
 ---
 
 # Visual Choice Gallery
 
 Stop asking end users to pick visual styles, color schemes, cover layouts, or sample renders from plain-text lists or broken color swatches.
 
-This skill gives any AI agent a reusable, sandbox-safe **visual option picker**:
+This skill gives any AI agent a reusable, scalable, sandbox-safe **visual option picker**:
 1. **Show real images directly in chat** (no opening external PNGs, no broken relative image paths inside sandboxed iframes).
-2. **Pair each image with a crisp one-line summary** (plus optional technical details on click-to-zoom).
-3. **Reuse a persistent preset library** across projects so you never regenerate the same sample cards from scratch.
-4. **Close the selection loop** by placing a native multiple-choice prompt (`ask_question` or equivalent) directly below the gallery.
-
-## Extensible Use Cases
-
-- **Video & motion design**: let users pick between 4–6 rendered style frames (editorial, documentary, Swiss grid, Riso poster, footage overlay, product UI).
-- **Color palettes & UI themes**: display real rendered page mockups instead of raw hex codes.
-- **Thumbnails, covers & illustrations**: compare 4–6 real layout compositions side by side.
-- **AI image / sample review**: inspect generated candidate images with concise captions before committing to batch production.
+2. **Use scalable numeric IDs (`01..99, 100+`)** instead of `A–Z` letters so libraries can grow from 6 to 40, 100, or 500+ presets cleanly.
+3. **Recommend the best Top-N options by topic (`--topic "..." --top 6`)** while letting the user switch to **Full Library** with category filter pills and pagination (`--include-all`).
+4. **Grow the library incrementally** with `scripts/add_option.py` from remote URLs or local files — never regenerate existing presets from scratch.
+5. **Close the selection loop** by placing a native multiple-choice prompt (`ask_question` or equivalent) directly below the gallery.
 
 ## Quick Workflow
 
-### Step 1: Prepare or Reuse a `manifest.json`
+### Step 1: Grow or Reuse Your `manifest.json`
 
-Maintain a persistent library folder with a `manifest.json` (see `examples/manifest.example.json`):
+Use `scripts/add_option.py` to append any new visual preset (local image or remote URL) with auto-increment numeric ID (`01..99, 100+`) and aspect-ratio standardization:
 
-```json
-{
-  "title": "Choose a Visual Direction",
-  "subtitle": "Click any card to inspect full preview and specs",
-  "columns": 3,
-  "aspect_ratio": "16/9",
-  "items": [
-    {
-      "id": "A",
-      "label": "Editorial Newsprint",
-      "image": "presets/A_editorial_newsprint.png",
-      "summary": "Warm paper texture with serif typography — calm, credible, magazine-like.",
-      "details": "Layout: 2-column print grid | Fonts: Serif + Sans | Accent: Vermilion + Highlighter",
-      "tags": ["Editorial", "Explainer", "Print"]
-    }
-  ]
-}
+```bash
+python scripts/add_option.py \
+  --manifest path/to/manifest.json \
+  --image https://example.com/preview.png \
+  --label "Riso Contrast Print" \
+  --group "Bold Print" \
+  --summary "Bold duotone poster look — high contrast, instant scroll-stopper." \
+  --details "Palette: #EFECE3 / #182C6B / #E14B2D" \
+  --tags "Riso,Bold,Poster,Social"
 ```
 
-- Supported `aspect_ratio`: `"16/9"`, `"9/16"`, `"4/3"`, `"1/1"`, or any CSS aspect ratio.
-- Supported `columns`: `2` or `3`.
+### Step 2: Build a Topic-Matched Self-Contained Gallery HTML
 
-### Step 2: Build the Self-Contained Gallery HTML
-
-**Option A — Standalone HTML (any agent or browser):**
+**Option A — Standalone HTML (any agent or browser, 100% offline):**
 ```bash
 python scripts/build_gallery.py \
   --manifest path/to/manifest.json \
+  --topic "product launch data walkthrough" \
+  --top 6 \
+  --include-all \
   --out path/to/visual_gallery.html \
   --width 720 --quality 80
 ```
@@ -64,14 +50,17 @@ python scripts/build_gallery.py \
    ```bash
    python scripts/build_gallery.py \
      --manifest path/to/manifest.json \
+     --topic "<user's task or theme>" \
+     --top 6 \
+     --include-all \
      --target /path/to/artifact/visual_gallery.html \
-     --width 720 --quality 80
+     --width 680 --quality 78
    ```
-3. Embed the artifact inline in chat (`<agent-embed src="file:///..."></agent-embed>`) and follow immediately with your native single-select / multi-select prompt listing the same option IDs (`A`, `B`, `C`, ...).
+3. Embed the artifact inline in chat (`<agent-embed src="file:///..."></agent-embed>`) and follow immediately with a native single-select / multi-select prompt listing the recommended numeric IDs (`01`, `02`, `03`, ...).
 
 ## Best Practices
 
+- **Prefer numeric IDs (`01`, `02`, ..., `40`, `100`)** over letters (`A–Z`) so ordering never breaks as the catalog grows.
+- **Avoid overwhelming walls of cards**: for libraries with > 8 presets, always pass `--topic "<theme>" --top 6 --include-all` so the user sees the 6 best matches first and can browse the rest by category/page on demand.
 - **Never fall back to flat color blocks** when showing layout or style options — always embed real rendered previews.
-- **Keep thumbnails lightweight**: `--width 720 --quality 80` keeps 6 full-16:9 cards around ~200–260 KB total, crisp even when zoomed in.
-- **Grow your library incrementally**: append new visual styles to `manifest.json` instead of regenerating existing templates for every new project.
-- **No private data in shared manifests**: always use relative image paths inside `manifest.json`.
+- **No private data in shared manifests**: always keep image paths relative inside `manifest.json`.

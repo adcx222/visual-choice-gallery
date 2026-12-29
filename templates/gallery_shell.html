@@ -6,23 +6,20 @@
   <title>Visual Choice Gallery</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
-    :root {
-      color-scheme: light dark;
-    }
+    :root { color-scheme: light dark; }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      padding: 0;
-      background: transparent;
+      margin: 0; padding: 0; background: transparent;
       color: var(--foreground, #18181b);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-    .vcg-wrap { padding: 6px 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .vcg-wrap { padding: 6px 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
     .vcg-header {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
       padding-bottom: 6px; border-bottom: 1px solid var(--card-border, #d4d4d8); font-size: 12px;
     }
+    .vcg-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .vcg-title { font-weight: 600; color: var(--foreground, #18181b); }
     .vcg-subtitle { margin-left: 8px; color: var(--muted-foreground, #52525b); }
     .vcg-btn {
@@ -30,12 +27,29 @@
       background: var(--card, #ffffff); color: var(--foreground, #18181b);
       font-size: 12px; font-weight: 500; cursor: pointer;
     }
-    .vcg-btn:hover { opacity: 0.82; }
+    .vcg-btn:hover { opacity: 0.84; }
+    .vcg-btn-active {
+      background: var(--primary, #b8332a); border-color: var(--primary, #b8332a);
+      color: #ffffff; font-weight: 600;
+    }
     .vcg-hidden { display: none !important; }
+    .vcg-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px;
+    }
+    .vcg-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+    .vcg-pill {
+      padding: 2px 8px; border-radius: 5px; border: 1px solid var(--card-border, #d4d4d8);
+      background: var(--card, #ffffff); color: var(--muted-foreground, #52525b);
+      font-size: 11px; cursor: pointer;
+    }
+    .vcg-pill-active {
+      background: var(--foreground, #18181b); border-color: var(--foreground, #18181b);
+      color: var(--background, #ffffff); font-weight: 600;
+    }
     .vcg-grid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .vcg-grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     @media (min-width: 640px) {
       .vcg-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .vcg-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     .vcg-card {
       text-align: left; padding: 0; border-radius: 8px; overflow: hidden;
@@ -46,11 +60,12 @@
     .vcg-thumb { width: 100%; overflow: hidden; background: rgba(0, 0, 0, 0.05); border-bottom: 1px solid var(--card-border, #d4d4d8); }
     .vcg-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.2s ease; }
     .vcg-card:hover .vcg-thumb img { transform: scale(1.02); }
-    .vcg-meta { padding: 8px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .vcg-meta { padding: 7px 8px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
     .vcg-label-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .vcg-badge {
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-      min-width: 20px; height: 20px; padding: 0 5px; border-radius: 4px;
+      min-width: 24px; height: 20px; padding: 0 5px; border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 11px; font-weight: 700; color: #ffffff; background: var(--primary, #b8332a);
     }
     .vcg-label { font-size: 12px; font-weight: 700; color: var(--foreground, #18181b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -81,11 +96,26 @@
 <body>
   <div class="vcg-wrap">
     <div class="vcg-header">
-      <div style="min-width:0;">
+      <div class="vcg-tabs">
         <span id="vcg-title" class="vcg-title"></span>
         <span id="vcg-subtitle" class="vcg-subtitle"></span>
+        <button id="vcg-tab-rec" type="button" class="vcg-btn vcg-hidden"></button>
+        <button id="vcg-tab-all" type="button" class="vcg-btn vcg-hidden"></button>
       </div>
-      <button id="vcg-back-btn" type="button" class="vcg-btn vcg-hidden">← Back to Grid</button>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span id="vcg-topic-note" class="vcg-subtitle" style="margin-left:0;"></span>
+        <button id="vcg-back-btn" type="button" class="vcg-btn vcg-hidden">← Back to Grid</button>
+      </div>
+    </div>
+
+    <!-- Category filter + pagination (shown when browsing full library or multi-group set) -->
+    <div id="vcg-toolbar" class="vcg-toolbar vcg-hidden">
+      <div id="vcg-pills" class="vcg-pills"></div>
+      <div id="vcg-pager" style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <button id="vcg-page-prev" type="button" class="vcg-btn" style="padding:2px 8px;font-size:11px;">Prev</button>
+        <span id="vcg-page-info" style="font-family:monospace;color:var(--muted-foreground,#52525b);"></span>
+        <button id="vcg-page-next" type="button" class="vcg-btn" style="padding:2px 8px;font-size:11px;">Next</button>
+      </div>
     </div>
 
     <div id="vcg-grid" class="vcg-grid cols-3"></div>
@@ -97,8 +127,9 @@
       <div class="vcg-zoom-box">
         <div class="vcg-zoom-top">
           <div class="vcg-label-row">
-            <span id="vcg-zoom-badge" class="vcg-badge" style="min-width:24px;height:24px;font-size:12px;"></span>
+            <span id="vcg-zoom-badge" class="vcg-badge" style="min-width:28px;height:24px;font-size:12px;"></span>
             <strong id="vcg-zoom-label" style="font-size:14px;"></strong>
+            <span id="vcg-zoom-group" class="vcg-tag vcg-hidden"></span>
           </div>
           <div style="display:flex;gap:6px;flex-shrink:0;">
             <button id="vcg-prev-btn" type="button" class="vcg-btn">Prev</button>
@@ -119,40 +150,122 @@
       backLabel: "← Back to Grid",
       prevLabel: "Prev",
       nextLabel: "Next",
+      allGroupLabel: "All",
       columns: 3,
+      pageSize: 8,
       aspectRatio: "16/9",
-      items: []
+      topic: "",
+      groups: [],
+      items: [],
+      allItems: []
     };
 
     const gridEl = document.getElementById("vcg-grid");
     const zoomEl = document.getElementById("vcg-zoom");
+    const toolbarEl = document.getElementById("vcg-toolbar");
+    const pillsEl = document.getElementById("vcg-pills");
+    const pagerEl = document.getElementById("vcg-pager");
+    const pageInfoEl = document.getElementById("vcg-page-info");
     const backBtn = document.getElementById("vcg-back-btn");
     const prevBtn = document.getElementById("vcg-prev-btn");
     const nextBtn = document.getElementById("vcg-next-btn");
+    const tabRecBtn = document.getElementById("vcg-tab-rec");
+    const tabAllBtn = document.getElementById("vcg-tab-all");
+    const titleEl = document.getElementById("vcg-title");
+    const subtitleEl = document.getElementById("vcg-subtitle");
+    const topicNoteEl = document.getElementById("vcg-topic-note");
     const zoomImg = document.getElementById("vcg-zoom-img");
 
-    document.getElementById("vcg-title").textContent = CONFIG.title || "Visual Choice Gallery";
-    document.getElementById("vcg-subtitle").textContent = CONFIG.subtitle || "";
+    const ratio = CONFIG.aspectRatio || "16/9";
+    const pageSize = Math.max(4, Number(CONFIG.pageSize) || 8);
+    const hasSplitCatalog = Array.isArray(CONFIG.allItems) && CONFIG.allItems.length > (CONFIG.items || []).length;
+    const allGroupLabel = CONFIG.allGroupLabel || "All";
+
+    zoomImg.style.aspectRatio = ratio;
     backBtn.textContent = CONFIG.backLabel || "← Back to Grid";
     prevBtn.textContent = CONFIG.prevLabel || "Prev";
     nextBtn.textContent = CONFIG.nextLabel || "Next";
+    document.getElementById("vcg-page-prev").textContent = CONFIG.prevLabel || "Prev";
+    document.getElementById("vcg-page-next").textContent = CONFIG.nextLabel || "Next";
 
-    const cols = Number(CONFIG.columns) === 2 ? 2 : 3;
-    gridEl.className = cols === 2 ? "vcg-grid" : "vcg-grid cols-3";
-
-    const ratio = CONFIG.aspectRatio || "16/9";
-    zoomImg.style.aspectRatio = ratio;
-
+    let mode = "recommended"; // "recommended" | "all"
+    let activeGroup = allGroupLabel;
+    let page = 0;
+    let activeList = [];
     let currentIndex = -1;
+
+    function syncHeader() {
+      if (hasSplitCatalog) {
+        titleEl.classList.add("vcg-hidden");
+        subtitleEl.classList.add("vcg-hidden");
+        tabRecBtn.classList.remove("vcg-hidden");
+        tabAllBtn.classList.remove("vcg-hidden");
+        tabRecBtn.textContent = `★ Top ${(CONFIG.items || []).length}`;
+        tabAllBtn.textContent = `Full Library (${CONFIG.allItems.length})`;
+        tabRecBtn.className = mode === "recommended" ? "vcg-btn vcg-btn-active" : "vcg-btn";
+        tabAllBtn.className = mode === "all" ? "vcg-btn vcg-btn-active" : "vcg-btn";
+        topicNoteEl.textContent = CONFIG.topic ? `Topic: ${CONFIG.topic}` : (CONFIG.subtitle || "");
+      } else {
+        titleEl.textContent = CONFIG.title || "Visual Choice Gallery";
+        subtitleEl.textContent = CONFIG.subtitle || "";
+        topicNoteEl.textContent = CONFIG.topic ? `Topic: ${CONFIG.topic}` : "";
+      }
+    }
+
+    function renderGroupPills(groups) {
+      pillsEl.innerHTML = "";
+      if (!groups || groups.length < 2) return;
+      [allGroupLabel, ...groups].forEach((g) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = g === activeGroup ? "vcg-pill vcg-pill-active" : "vcg-pill";
+        b.textContent = g;
+        b.onclick = () => { activeGroup = g; page = 0; renderGrid(); };
+        pillsEl.appendChild(b);
+      });
+    }
 
     function renderGrid() {
       currentIndex = -1;
       zoomEl.classList.add("vcg-hidden");
       backBtn.classList.add("vcg-hidden");
       gridEl.classList.remove("vcg-hidden");
-      gridEl.innerHTML = "";
+      syncHeader();
 
-      (CONFIG.items || []).forEach((item, idx) => {
+      const source = (mode === "all" && hasSplitCatalog) ? CONFIG.allItems : (CONFIG.items || []);
+      const showFilters = (mode === "all" && hasSplitCatalog) || (!hasSplitCatalog && (CONFIG.groups || []).length >= 2 && source.length > 6);
+
+      if (showFilters) {
+        activeList = activeGroup === allGroupLabel ? source : source.filter((x) => x.group === activeGroup);
+      } else {
+        activeList = source;
+      }
+
+      const needPaging = activeList.length > pageSize;
+      if (showFilters || needPaging) {
+        toolbarEl.classList.remove("vcg-hidden");
+        renderGroupPills(showFilters ? (CONFIG.groups || []) : []);
+        if (needPaging) {
+          pagerEl.style.display = "flex";
+          const totalPages = Math.max(1, Math.ceil(activeList.length / pageSize));
+          page = ((page % totalPages) + totalPages) % totalPages;
+          pageInfoEl.textContent = `${page + 1}/${totalPages} (${activeList.length})`;
+        } else {
+          pagerEl.style.display = "none";
+        }
+      } else {
+        toolbarEl.classList.add("vcg-hidden");
+      }
+
+      const cols = (mode === "all" && hasSplitCatalog) ? 4 : (Number(CONFIG.columns) === 2 ? 2 : 3);
+      gridEl.className = cols === 4 ? "vcg-grid cols-4" : cols === 3 ? "vcg-grid cols-3" : "vcg-grid";
+
+      const start = needPaging ? page * pageSize : 0;
+      const visible = needPaging ? activeList.slice(start, start + pageSize) : activeList;
+
+      gridEl.innerHTML = "";
+      visible.forEach((item, i) => {
+        const realIdx = start + i;
         const card = document.createElement("button");
         card.type = "button";
         card.className = "vcg-card";
@@ -168,17 +281,17 @@
             <div class="vcg-summary">${item.summary || ""}</div>
           </div>
         `;
-        card.onclick = () => openZoom(idx);
+        card.onclick = () => openZoom(realIdx);
         gridEl.appendChild(card);
       });
     }
 
     function openZoom(idx) {
-      const items = CONFIG.items || [];
-      if (!items.length) return;
-      currentIndex = (idx + items.length) % items.length;
-      const item = items[currentIndex];
+      if (!activeList.length) return;
+      currentIndex = (idx + activeList.length) % activeList.length;
+      const item = activeList[currentIndex];
       gridEl.classList.add("vcg-hidden");
+      toolbarEl.classList.add("vcg-hidden");
       zoomEl.classList.remove("vcg-hidden");
       backBtn.classList.remove("vcg-hidden");
 
@@ -187,6 +300,14 @@
       document.getElementById("vcg-zoom-badge").textContent = item.id;
       document.getElementById("vcg-zoom-label").textContent = item.label;
       document.getElementById("vcg-zoom-summary").textContent = item.summary || "";
+
+      const groupEl = document.getElementById("vcg-zoom-group");
+      if (item.group) {
+        groupEl.textContent = item.group;
+        groupEl.classList.remove("vcg-hidden");
+      } else {
+        groupEl.classList.add("vcg-hidden");
+      }
 
       const detailsEl = document.getElementById("vcg-zoom-details");
       if (item.details) {
@@ -206,6 +327,10 @@
       });
     }
 
+    tabRecBtn.onclick = () => { mode = "recommended"; renderGrid(); };
+    tabAllBtn.onclick = () => { mode = "all"; activeGroup = allGroupLabel; page = 0; renderGrid(); };
+    document.getElementById("vcg-page-prev").onclick = () => { page -= 1; renderGrid(); };
+    document.getElementById("vcg-page-next").onclick = () => { page += 1; renderGrid(); };
     backBtn.onclick = renderGrid;
     prevBtn.onclick = () => openZoom(currentIndex - 1);
     nextBtn.onclick = () => openZoom(currentIndex + 1);
