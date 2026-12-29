@@ -1,0 +1,59 @@
+{
+  "title": "Visual Theme & Layout Picker",
+  "subtitle": "Click any preview card to inspect details",
+  "back_label": "← Back to Grid",
+  "prev_label": "Prev",
+  "next_label": "Next",
+  "columns": 3,
+  "aspect_ratio": "16/9",
+  "items": [
+    {
+      "id": "A",
+      "label": "Editorial Newsprint",
+      "image": "presets/A_editorial_newsprint.png",
+      "summary": "Warm paper stock with serif headlines and ink accents — calm, credible, magazine-like.",
+      "details": "Palette: #F3EBE0 / #1B1917 / #B8332A | Best for: explainers, essays, editorial videos, article covers",
+      "tags": ["Editorial", "Print", "Warm"]
+    },
+    {
+      "id": "B",
+      "label": "Dark Desk Collage",
+      "image": "presets/B_dark_desk_collage.png",
+      "summary": "Charcoal studio tabletop with layered paper cards — cinematic storytelling feel.",
+      "details": "Palette: #171512 / #F3ECE1 / #E9C46A | Best for: documentaries, case studies, storyboards",
+      "tags": ["Documentary", "Layered", "Dark"]
+    },
+    {
+      "id": "C",
+      "label": "Swiss Minimal Grid",
+      "image": "presets/C_swiss_minimal_grid.png",
+      "summary": "Crisp ivory canvas with high-contrast numerals and bars — clean, analytical, sharp.",
+      "details": "Palette: #F7F7F4 / #111111 / #D92D20 | Best for: data decks, SaaS dashboards, benchmarks",
+      "tags": ["Swiss Grid", "Data", "Minimal"]
+    },
+    {
+      "id": "D",
+      "label": "Riso Contrast Print",
+      "image": "presets/D_riso_contrast_print.png",
+      "summary": "Bold indigo-and-vermilion Risograph print look — high contrast, instant scroll-stopper.",
+      "details": "Palette: #EFECE3 / #182C6B / #E14B2D | Best for: social reels, posters, punchy comparisons",
+      "tags": ["Riso", "Bold", "High Contrast"]
+    },
+    {
+      "id": "E",
+      "label": "Widescreen Footage Overlay",
+      "image": "presets/E_widescreen_footage.png",
+      "summary": "Atmospheric dark photography backdrop with restrained type — natural, non-slide feel.",
+      "details": "Palette: #0E0D0C / #F5F2EB / #E5B976 | Best for: brand films, landing heroes, cinematic titles",
+      "tags": ["Cinematic", "Photography", "Clean"]
+    },
+    {
+      "id": "F",
+      "label": "Warm Studio Workspace",
+      "image": "presets/F_warm_studio_ui.png",
+      "summary": "Tactile light-neutral interface showcase — ideal for product demos and workflow tours.",
+      "details": "Palette: #EAE6DE / #FCFBF8 / #1E1D1B | Best for: product launches, UI themes, tutorials",
+      "tags": ["Product UI", "Workflow", "Tactile"]
+    }
+  ]
+}
